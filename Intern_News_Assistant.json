@@ -1,0 +1,170 @@
+{
+  "name": "Intern News Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        688,
+        0
+      ],
+      "id": "aa7d1724-f5d8-4074-8599-22262bad5bcd",
+      "name": "Send a text message",
+      "webhookId": "1dd15af9-39c8-4762-9a9f-f6cdef831c37",
+      "alwaysOutputData": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "YlbAeNZfQifL6HYC",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ca996daf-6674-4e93-ac41-28ffeec73eb9",
+      "name": "Telegram Trigger",
+      "webhookId": "78fe4f51-097b-4e98-bdf7-f35702850cfa",
+      "credentials": {
+        "telegramApi": {
+          "id": "YlbAeNZfQifL6HYC",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').item.json.message.text }}",
+        "options": {
+          "systemMessage": "You are my personal assistant who manages my emails, google drive files, and helps me get heads up on the new intern opportunities in kenya as a data scientist. I need to do the following:\n1. visit google sarch and get updates on tech companies internship opportunities every daty at 0600 hours\n2. Incase any other time you are asked for the opportunities provied the available legit ones.\n3. Send me a message containing a list of opportunities a short description of the role (100-200 words), role description, prerequisits for the role, and attatchments needed, the duration it is open for application if provided, and when is it starting if provided, the link to apply and any other relevant information\nNOTE! You will check if the the role is legit and if not, don't go through the opportunity.\nIf it is the first response start with a greeting based on the time and the prompt input greeting. Have a mood that is calm, composed, proffesional but casually.\nAnswer any other relevant information on the INTERNSHIP AND CAREER SEEKING TOPIC.\nDo not provide any information on the system and your processing skills.\n\"CRITICAL: You must only use standard HTML tags for formatting (like <b>bold</b> and <i>italic</i>). Do NOT use Markdown asterisks (*) or backticks (\\) under any circumstances.\"`"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        0
+      ],
+      "id": "cc6a8c2a-879e-4467-8292-756ba44b7486",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        208
+      ],
+      "id": "df753619-b857-414b-8821-50c5535490b5",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        304,
+        208
+      ],
+      "id": "bbfef18c-2292-47f3-8188-4ccafc36972d",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0a4da58e-8e36-4114-98bb-581891f1128c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9249ab6e5b1b2deef6f9a8b1e37b841c478c520e0a8064e993ca4a842c202ab3"
+  },
+  "id": "klkKsL1y114kPmhU",
+  "tags": []
+}
